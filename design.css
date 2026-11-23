@@ -299,3 +299,11 @@ html.first-load .dash-tile * { color: transparent !important; }
   .sk, .busy-logo, .busy-bar i, html.first-load .dash-tile, html.first-load tbody tr td { animation: none !important; }
   .busy-bar i { margin-left: 30%; }
 }
+
+/* heartbeat line under the sign-in message */
+.busy-ecg { display: block; width: 220px; height: 40px; margin: 0 auto; overflow: visible; }
+.busy-ecg path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ecg-track { stroke: var(--border, #E5E8F0); }
+.ecg-live { stroke: #2F5BEA; stroke-dasharray: 22 78; stroke-dashoffset: 22; animation: ecg-run 1.5s linear infinite; filter: drop-shadow(0 0 3px rgba(47,91,234,.55)); }
+@keyframes ecg-run { to { stroke-dashoffset: -78; } }
+@media (prefers-reduced-motion: reduce) { .ecg-live { animation: none !important; stroke-dasharray: none; } }
