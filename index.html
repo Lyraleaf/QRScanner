@@ -45,7 +45,13 @@
             <label for="login-username" class="login-label">1. Registered user name</label>
             <input id="login-username" type="text" placeholder="e.g. Juan" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="80" />
             <label class="login-label">2. Verify with the Google email registered for it</label>
-            <div id="g-btn" class="g-btn"></div>
+            <div id="g-btn" class="g-btn"><div class="sk g-skel" aria-hidden="true"></div></div>
+          </div>
+          <div id="login-busy" class="login-busy hidden" role="status" aria-live="polite">
+            <div class="busy-logo"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg></div>
+            <div class="busy-bar"><i></i></div>
+            <div id="busy-msg" class="busy-msg">Signing you in…</div>
+            <div id="busy-sub" class="busy-sub"></div>
           </div>
           <p id="login-error" class="error"></p>
           <p id="login-offline-hint" class="hint hidden">You are offline. You can only continue as a person who already signed in on this device.</p>
@@ -65,6 +71,7 @@
         <span class="who"><span class="avatar" id="user-avatar"></span><strong id="current-user"></strong></span>
         <button id="admin-btn" class="hidden">Admin</button>
         <button id="logout-btn">Switch user</button>
+        <button id="signout-btn" title="Sign out of this device">Sign out</button>
       </div>
     </header>
 

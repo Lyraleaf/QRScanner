@@ -479,20 +479,38 @@
       gsiState = 'ready';
     } catch (e) { console.warn('google sign-in', e); $('login-error').textContent = 'Google sign-in failed to start: ' + e.message; }
   }
+  let busyTimer = null;
+  function setBusy(on, msg) {
+    const box = $('login-busy'), form = document.querySelector('.login-form');
+    clearTimeout(busyTimer);
+    box.classList.toggle('hidden', !on); form.classList.toggle('hidden', on);
+    $('busy-sub').textContent = '';
+    if (on) {
+      $('busy-msg').textContent = msg || 'Signing you in…';
+      busyTimer = setTimeout(() => { $('busy-sub').textContent = 'Still working… the server may be waking up.'; }, 8000);
+    }
+  }
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
   async function onGoogleCredential(resp) {
     const err = $('login-error'); err.textContent = '';
     const username = ($('login-username').value || '').trim();
     if (!username) { err.textContent = 'Type your registered user name first, then tap the Google button.'; $('login-username').focus(); return; }
     if (!resp || !resp.credential) { err.textContent = 'Google sign-in was cancelled.'; return; }
+    setBusy(true, 'Signing you in…');
     try {
+      const t0 = Date.now();
       const res = await api({ action: 'login', username, idToken: resp.credential, info: clientInfo() });
       online = true;
-      if (!res.ok) { err.textContent = res.error || 'Sign-in failed.'; return; }
+      if (!res.ok) { setBusy(false); err.textContent = res.error || 'Sign-in failed.'; return; }
       sessions[res.me.email] = { token: res.token, me: res.me };
       await kvSet('sessions', sessions);
       $('login-username').value = '';
+      $('busy-msg').textContent = 'Loading your records…';
+      await pause(Math.max(0, 700 - (Date.now() - t0)));   // never just a flash
       await enterApp(res.me.email);
+      setBusy(false);
     } catch (e) {
+      setBusy(false);
       err.textContent = e.network ? 'No connection. Without internet you can only continue as a person already signed in on this device.' : e.message;
       if (e.network) online = false;
     }
@@ -546,7 +564,11 @@
     notifyData();
     renderStatus();
     asksPersist();
-    syncNow({ force: true });
+    // first time on this device: show placeholders until the first download lands
+    const first = !cached, root = document.documentElement;
+    root.classList.toggle('first-load', first);
+    if (first) { const done = () => root.classList.remove('first-load'); setTimeout(done, 12000); Promise.resolve(syncNow({ force: true })).then(done, done); }
+    else syncNow({ force: true });
   }
   async function logout(keepErr) {
     if (activeModule && MODULES[activeModule].onHide) MODULES[activeModule].onHide();
@@ -558,6 +580,18 @@
     showLogin();
   }
   on('logout-btn', 'click', () => logout(false));
+  // Sign out: this device forgets the person (their waiting changes stay and sync after the next sign-in).
+  // The second question also ends every other device of that person.
+  on('signout-btn', 'click', async () => {
+    if (!me) return;
+    const email = me.email;
+    if (!await confirmBox('Sign out of this device? Your waiting changes stay and sync after you sign in again.', 'Sign out')) return;
+    if (await confirmBox('Also sign out of all your OTHER devices?', 'Yes, everywhere')) {
+      try { await api({ action: 'signOutAll', token: sessions[email].token }); } catch (e) { toast('Could not reach the server, so only this device was signed out.', 6000); }
+    }
+    delete sessions[email]; await kvSet('sessions', sessions); await kvSet('base:' + email, null);
+    await logout(false); renderAccounts();
+  });
 
   // ---------------------------------------------------------------- persistent storage + install
   async function asksPersist() {
@@ -625,6 +659,7 @@
             <button class="edit-name-btn" data-act="edit">Edit</button>
             <button class="reset-browser-btn" data-act="toggle">${u.active ? 'Turn off' : 'Turn on'}</button>
             <button data-act="admin">${u.admin ? 'Remove admin' : 'Make admin'}</button>
+            <button data-act="signout">Sign out devices</button>
             <button data-act="remove">Remove</button></div>`;
         li.addEventListener('click', async (e) => {
           const act = e.target.getAttribute('data-act'); if (!act) return;
@@ -636,7 +671,10 @@
             r = await adminCall({ action: 'adminEditUser', email: u.email, newEmail: ne, name: nn, displayName: nd });
           } else if (act === 'toggle') r = await adminCall({ action: 'adminEditUser', email: u.email, active: !u.active });
           else if (act === 'admin') r = await adminCall({ action: 'adminEditUser', email: u.email, admin: !u.admin });
-          else if (act === 'remove') {
+          else if (act === 'signout') {
+            if (!await confirmBox('Sign ' + u.name + ' out of every device? They can sign in again.', 'Sign out devices')) return;
+            r = await adminCall({ action: 'adminSignOutUser', email: u.email });
+          } else if (act === 'remove') {
             if (!await confirmBox('Remove ' + u.email + '? They are blocked at once. Their records stay.', 'Remove')) return;
             r = await adminCall({ action: 'adminRemoveUser', email: u.email });
           }
