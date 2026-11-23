@@ -473,7 +473,7 @@
     try {
       if (!window.google || !google.accounts || !google.accounts.id) return;
       if (!CFG.GOOGLE_CLIENT_ID || /PASTE/.test(CFG.GOOGLE_CLIENT_ID)) { $('login-error').textContent = 'The Google Client ID is not set yet (config.js).'; return; }
-      google.accounts.id.initialize({ client_id: CFG.GOOGLE_CLIENT_ID, callback: onGoogleCredential, auto_select: false });
+      google.accounts.id.initialize({ client_id: CFG.GOOGLE_CLIENT_ID, callback: onGoogleCredential, auto_select: true, cancel_on_tap_outside: false });
       const host = $('g-btn'); host.innerHTML = '';
       google.accounts.id.renderButton(host, { theme: 'outline', size: 'large', text: 'signin_with', width: 280 });
       gsiState = 'ready';
@@ -515,6 +515,28 @@
       if (e.network) online = false;
     }
   }
+  // Automatic sign-in once the user name is typed (Enter, or a short pause after typing):
+  // 1) a person already signed in on this device with that name goes straight in;
+  // 2) otherwise Google's one-tap prompt opens and signs in by itself when it is the right account.
+  let lastAuto = '', autoTimer = null;
+  function tryAutoLogin(force) {
+    const typed = ($('login-username').value || '').trim().toLowerCase();
+    $('login-tip').classList.add('hidden');
+    if (!typed || (typed === lastAuto && !force) || !$('login-busy').classList.contains('hidden')) return;
+    lastAuto = typed;
+    const email = Object.keys(sessions).find((e) => { const m = sessions[e].me || {}; return String(m.name || '').toLowerCase().trim() === typed; });
+    if (email) { $('login-username').value = ''; lastAuto = ''; enterApp(email); return; }
+    if (!navigator.onLine || !window.google || !google.accounts || gsiState !== 'ready') return;
+    try {
+      google.accounts.id.prompt((n) => {
+        if ((n.isNotDisplayed && n.isNotDisplayed()) || (n.isSkippedMoment && n.isSkippedMoment())) {
+          const tip = $('login-tip'); tip.textContent = 'Tap the Google button to continue.'; tip.classList.remove('hidden');
+        }
+      });
+    } catch (e) { /* the button still works */ }
+  }
+  $('login-username').addEventListener('input', () => { clearTimeout(autoTimer); autoTimer = setTimeout(() => tryAutoLogin(false), 900); });
+  $('login-username').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(autoTimer); tryAutoLogin(true); } });
   function renderAccounts() {
     const box = $('login-accounts'); box.innerHTML = '';
     const list = Object.keys(sessions);
