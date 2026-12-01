@@ -285,6 +285,7 @@
     if (syncing) { syncAgain = true; syncAgainForce = syncAgainForce || !!opt.force; return; }
     if (!navigator.onLine && !opt.manual) { online = false; renderStatus(); return; }
     syncing = true;
+    if (window.Design) Design.sync(true);
     let changedData = false, changedMods = {};
     try {
       // 1) send queued changes, one person's token at a time, in order
@@ -325,6 +326,7 @@
       else console.error('sync', e);
     } finally {
       syncing = false;
+      if (window.Design) Design.sync(false);
       if (changedData) { rebuildLive(); notifyData(); }
       renderStatus();
       if (syncAgain) { const f = syncAgainForce; syncAgain = false; syncAgainForce = false; setTimeout(() => syncNow({ force: f }), 50); }
@@ -406,6 +408,7 @@
     notifyTimer = setTimeout(() => {
       notifyTimer = null;
       if (editingInTable() || Date.now() - lastInteractionAt < 1200) { return notifyData(); }
+      if (window.Design) Design.dataChanged();
       MOD_IDS.forEach((id) => { const m = MODULES[id]; if (m && m.onData) { try { m.onData(); } catch (e) { console.error('render ' + id, e); } } });
       renderStatus();
     }, 60);
@@ -632,11 +635,15 @@
   // ---------------------------------------------------------------- admin (people, where signed in, log, alerts, backups)
   async function adminCall(body) {
     if (!me || !sessions[me.email]) return { ok: false, error: 'Not signed in.' };
+    const btn = document.activeElement && document.activeElement.tagName === 'BUTTON' ? document.activeElement : null;
+    if (btn) btn.classList.add('btn-busy');
+    if (window.Design) Design.sync(true);
     try {
       const r = await api(Object.assign({ token: sessions[me.email].token }, body));
       if (!r.ok && r.code === 'AUTH') { sessionExpired(me.email, r.error); }
       return r;
     } catch (e) { return { ok: false, error: e.network ? 'The admin screen needs an internet connection.' : e.message }; }
+    finally { if (btn) btn.classList.remove('btn-busy'); if (window.Design) Design.sync(false); }
   }
   let adminTab = 'people', adminData = null;
   function adminModal() { return $('admin-modal'); }
