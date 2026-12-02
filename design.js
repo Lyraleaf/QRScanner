@@ -138,8 +138,33 @@
   function fmt(n, el) { return el.getAttribute('data-comma') ? n.toLocaleString('en-US') : String(n); }
 
   // tiles: [{label, value, tone}]  tone = amber | blue | violet | red | green
+  // ---- data loading: text blurs and empty lists show placeholder rows until the data is in
+  var loadN = 0, loadStart = 0, loadT = 0;
+  function skeletons(on) {
+    document.querySelectorAll('tbody').forEach(function (tb) {
+      if (on && !tb.children.length && tb.closest('#app-screen')) {
+        var cols = (tb.closest('table').querySelectorAll('thead th').length) || 5;
+        for (var i = 0; i < 6; i++) { var tr = document.createElement('tr'); tr.className = 'ds-skel-row'; tr.innerHTML = '<td colspan="' + cols + '"><div class="sk" style="height:18px;width:' + (60 + (i * 7) % 35) + '%"></div></td>'; tb.appendChild(tr); }
+      } else if (!on) { tb.querySelectorAll('.ds-skel-row').forEach(function (r) { r.remove(); }); }
+    });
+    document.querySelectorAll('#app-screen [id$="-table-wrap"]').forEach(function (w) {
+      if (on && !w.children.length) { var d = document.createElement('div'); d.className = 'ds-skel-block'; for (var i = 0; i < 6; i++) d.innerHTML += '<div class="sk" style="height:18px;margin:12px 0;width:' + (55 + (i * 9) % 40) + '%"></div>'; w.appendChild(d); }
+      else if (!on) { w.querySelectorAll('.ds-skel-block').forEach(function (r) { r.remove(); }); }
+    });
+  }
+  function loading(on) {
+    if (on) {
+      loadN++; loadStart = Date.now(); clearTimeout(loadT);
+      root.classList.add('data-loading'); skeletons(true);
+      setTimeout(function () { if (root.classList.contains('data-loading')) skeletons(true); }, 150);
+    } else if (loadN > 0) {
+      loadN = 0;
+      loadT = setTimeout(function () { root.classList.remove('data-loading'); skeletons(false); }, Math.max(0, 900 - (Date.now() - loadStart)));
+    }
+  }
+
   window.Design = {
-    sync: sync,
+    sync: sync, loading: loading,
     dataChanged: function () { dataAt = Date.now(); },
     stats: function (id, tiles) {
       var el = document.getElementById(id);

@@ -604,11 +604,13 @@
     notifyData();
     renderStatus();
     asksPersist();
-    // first time on this device: show placeholders until the first download lands
+    // data screens: blurred text and placeholders until the data has loaded (at least a moment, never a flash)
     const first = !cached, root = document.documentElement;
     root.classList.toggle('first-load', first);
-    if (first) { const done = () => root.classList.remove('first-load'); setTimeout(done, 12000); Promise.resolve(syncNow({ force: true })).then(done, done); }
-    else syncNow({ force: true });
+    if (window.Design) Design.loading(true);
+    const done = () => { root.classList.remove('first-load'); if (window.Design) Design.loading(false); };
+    setTimeout(done, 12000);
+    Promise.resolve(syncNow({ force: true })).then(done, done);
   }
   async function logout(keepErr) {
     if (activeModule && MODULES[activeModule].onHide) MODULES[activeModule].onHide();

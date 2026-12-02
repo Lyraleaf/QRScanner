@@ -350,3 +350,20 @@ button.btn-busy::after { content: ""; display: inline-block; width: 12px; height
 .iab-steps { margin: 0; padding-left: 18px; }
 html[data-theme="dark"] .iab-box { background: #3A2A10; border-color: #7A5A20; color: #F6DDB0; }
 html[data-theme="dark"] .iab-actions button { background: #2A1F0C; color: #F6DDB0; border-color: #7A5A20; }
+
+/* ===== data loading: blurred text + placeholder rows ===== */
+tbody td, .dash-value, .dash-label { transition: color .35s ease, text-shadow .35s ease, opacity .35s ease; }
+html.data-loading tbody td, html.data-loading .dash-value { color: transparent !important; text-shadow: 0 0 9px rgba(90, 100, 130, .75); animation: ds-blurpulse 1.2s ease-in-out infinite; user-select: none; }
+html.data-loading tbody td * { color: transparent !important; text-shadow: 0 0 9px rgba(90, 100, 130, .75); }
+html[data-theme="dark"].data-loading tbody td, html[data-theme="dark"].data-loading .dash-value, #tqr-panel .dash-value { text-shadow: 0 0 9px rgba(200, 215, 255, .7); }
+@keyframes ds-blurpulse { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
+.ds-skel-row td { padding: 10px 14px; }
+.ds-skel-row .sk, .ds-skel-block .sk { border-radius: 8px; }
+html.data-loading .ds-skel-row td { color: inherit !important; text-shadow: none; animation: none; }
+/* each tab click: tiles and the first rows come into focus */
+@keyframes ds-focus { from { filter: blur(7px); opacity: .35; } to { filter: none; opacity: 1; } }
+.ds-in .dash-tile, .ds-in tbody tr:nth-child(-n+25) td { animation: ds-focus .38s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  html.data-loading tbody td, html.data-loading .dash-value, .ds-in .dash-tile, .ds-in tbody tr:nth-child(-n+25) td { animation: none !important; }
+  tbody td, .dash-value, .dash-label { transition: none; }
+}
