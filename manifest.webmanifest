@@ -1,5 +1,5 @@
 {
-  "name": "Receiving Section Applications Management System",
+  "name": "Receiving Section Monitoring Screen",
   "short_name": "Receiving Section",
   "description": "Manual Prechecking, QR Code Scanner and Transmittal QR - works offline",
   "start_url": "./index.html",
