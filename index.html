@@ -47,6 +47,15 @@
             <label class="login-label">2. Verify with the Google email registered for it</label>
             <div id="g-btn" class="g-btn"><div class="sk g-skel" aria-hidden="true"></div></div>
             <p id="login-tip" class="hint hidden"></p>
+            <div id="iab-box" class="iab-box hidden" role="alert">
+              <strong>Open this page in your browser</strong>
+              <p id="iab-text">This link opened inside another app (like Messenger). Google sign-in cannot finish there, so you see a blank screen.</p>
+              <div class="iab-actions">
+                <button type="button" id="iab-chrome" class="hidden">Open in Chrome</button>
+                <button type="button" id="iab-copy">Copy link</button>
+              </div>
+              <ol class="iab-steps"><li>Tap the <b>⋯</b> or <b>⋮</b> menu (top right or bottom).</li><li>Choose <b>Open in browser</b> (Chrome or Safari).</li><li>Sign in there. Tip: add it to your Home screen.</li></ol>
+            </div>
           </div>
           <div id="login-busy" class="login-busy hidden" role="status" aria-live="polite">
             <div class="busy-logo"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg></div>

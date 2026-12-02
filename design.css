@@ -339,3 +339,14 @@ button.btn-busy::after { content: ""; display: inline-block; width: 12px; height
   #top-progress i { margin-left: 30%; }
   html.is-syncing #sb-sync::before, button.btn-busy::after { animation: none; }
 }
+
+/* Google sign-in cannot run inside Messenger/Facebook/Instagram in-app browsers */
+.iab-box { background: #FFF4E5; border: 1px solid #F5C77E; color: #5A3A00; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.45; margin-top: 8px; }
+.iab-box.hidden, .g-btn.hidden { display: none; }
+.iab-box p { margin: 4px 0 8px; }
+.iab-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.iab-actions button { min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid #E0A94D; background: #fff; color: #5A3A00; font-weight: 600; cursor: pointer; }
+.iab-actions button.hidden { display: none; }
+.iab-steps { margin: 0; padding-left: 18px; }
+html[data-theme="dark"] .iab-box { background: #3A2A10; border-color: #7A5A20; color: #F6DDB0; }
+html[data-theme="dark"] .iab-actions button { background: #2A1F0C; color: #F6DDB0; border-color: #7A5A20; }

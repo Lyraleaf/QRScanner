@@ -461,8 +461,23 @@
     let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* ignore */ }
     return { browser, device: device + (/Mobile|Android|iPhone/i.test(ua) ? ' (mobile)' : ''), screen: screen.width + 'x' + screen.height, lang: navigator.language || '', tz };
   }
+  // Messenger, Facebook, Instagram, etc. open links in their own mini browser. Google blocks sign-in there.
+  const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|Bytedance|Twitter|LinkedInApp|Pinterest|; wv\)|(iPhone|iPad)(?!.*Safari)/i.test(navigator.userAgent || '');
+  function showInAppHelp() {
+    $('g-btn').classList.add('hidden'); $('iab-box').classList.remove('hidden');
+    const url = location.origin + location.pathname;
+    if (/Android/i.test(navigator.userAgent)) {
+      const b = $('iab-chrome'); b.classList.remove('hidden');
+      b.onclick = () => { location.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end'; };
+    }
+    $('iab-copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in Chrome or Safari.', 5000); }
+      catch (e) { window.prompt('Copy this link and open it in Chrome or Safari:', url); }
+    };
+  }
   let gsiState = 'none';
   function loadGsi() {
+    if (IN_APP) { if (gsiState !== 'inapp') { gsiState = 'inapp'; showInAppHelp(); } return; }
     if (gsiState !== 'none' || !navigator.onLine) return;
     if (window.google && window.google.accounts) return initGoogle();
     gsiState = 'loading';
